@@ -1,0 +1,29 @@
+:root {
+  --bg: #05080d;
+  --panel: rgba(10, 18, 28, 0.62);
+  --panel-border: rgba(0, 255, 194, 0.32);
+  --neon: #00ffc2;
+  --neon-2: #00c2ff;
+  --magenta: #ff2bd6;
+  --text: #e6fffb;
+  --text-dim: #74a39c;
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  width: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+}
