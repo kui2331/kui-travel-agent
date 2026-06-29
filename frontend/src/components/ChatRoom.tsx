@@ -1,28 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   ChatMode,
-  TravelReport,
+  Message,
   streamBasic,
   chatRag,
   chatReport,
   chatTools,
-  newChatId,
 } from '../api'
 
-interface Message {
-  role: 'user' | 'assistant'
-  content: string
-  report?: TravelReport
-  pending?: boolean
-  error?: boolean
-}
-
-const MODE_LABEL: Record<ChatMode, string> = {
-  basic: '基础对话',
-  rag: '知识库',
-  report: '旅行报告',
-  tools: '工具调用',
-}
+const MODES: { key: ChatMode; label: string }[] = [
+  { key: 'basic', label: '基础对话' },
+  { key: 'rag', label: '知识库' },
+  { key: 'report', label: '旅行报告' },
+  { key: 'tools', label: '工具调用' },
+]
 
 const PLACEHOLDER: Record<ChatMode, string> = {
   basic: '说说你的出行想法，例如：帮我规划一个 3 天的杭州行程',
@@ -31,13 +22,17 @@ const PLACEHOLDER: Record<ChatMode, string> = {
   tools: '试试工具，例如：保存我的旅行偏好为文件',
 }
 
-export default function ChatRoom({ mode }: { mode: ChatMode }) {
-  const [messages, setMessages] = useState<Message[]>([
-    { role: 'assistant', content: '你好，我是你的 AI 旅游规划师。告诉我目的地、天数、预算和偏好，我来帮你把行程排明白。' },
-  ])
+interface Props {
+  messages: Message[]
+  onPatch: (updater: (msgs: Message[]) => Message[]) => void
+  chatId: string
+  mode: ChatMode
+  onMode: (mode: ChatMode) => void
+}
+
+export default function ChatRoom({ messages, onPatch, chatId, mode, onMode }: Props) {
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
-  const chatIdRef = useRef<string>(newChatId())
   const esRef = useRef<EventSource | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
 
@@ -49,7 +44,7 @@ export default function ChatRoom({ mode }: { mode: ChatMode }) {
 
   // 更新最后一条（助手）消息
   const patchLast = (patch: Partial<Message>) =>
-    setMessages(prev => {
+    onPatch(prev => {
       const next = prev.slice()
       next[next.length - 1] = { ...next[next.length - 1], ...patch }
       return next
@@ -60,12 +55,11 @@ export default function ChatRoom({ mode }: { mode: ChatMode }) {
     if (!text || busy) return
     setInput('')
     setBusy(true)
-    setMessages(prev => [
+    onPatch(prev => [
       ...prev,
       { role: 'user', content: text },
       { role: 'assistant', content: '', pending: true },
     ])
-    const chatId = chatIdRef.current
 
     if (mode === 'basic') {
       const es = streamBasic(text, chatId)
@@ -141,8 +135,20 @@ export default function ChatRoom({ mode }: { mode: ChatMode }) {
           rows={1}
         />
         <button onClick={send} disabled={busy || !input.trim()}>
-          {busy ? '生成中…' : `发送 · ${MODE_LABEL[mode]}`}
+          {busy ? '生成中…' : '发送'}
         </button>
+      </div>
+
+      <div className="modebar">
+        {MODES.map(m => (
+          <button
+            key={m.key}
+            className={`mode ${mode === m.key ? 'active' : ''}`}
+            onClick={() => onMode(m.key)}
+          >
+            {m.label}
+          </button>
+        ))}
       </div>
     </div>
   )

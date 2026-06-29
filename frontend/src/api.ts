@@ -10,6 +10,22 @@ export interface TravelReport {
   suggestions: string[]
 }
 
+export interface Message {
+  role: 'user' | 'assistant'
+  content: string
+  report?: TravelReport
+  pending?: boolean
+  error?: boolean
+}
+
+export interface Session {
+  id: string
+  chatId: string
+  title: string
+  mode: ChatMode
+  messages: Message[]
+}
+
 function qs(message: string, chatId: string) {
   return `message=${encodeURIComponent(message)}&chatId=${encodeURIComponent(chatId)}`
 }
